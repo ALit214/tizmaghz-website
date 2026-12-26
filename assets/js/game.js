@@ -84,7 +84,7 @@
       ? '<svg class="ttt-mk ttt-mk-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></g></svg>'
       : '<svg class="ttt-mk ttt-mk-o" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="12" cy="3.5" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="20.5" cy="12" r="2.6"/><circle cx="18" cy="18" r="2.6"/><circle cx="12" cy="20.5" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="3.5" cy="12" r="2.6"/><circle cx="6" cy="6" r="2.6"/></g></svg>';
   }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
   function build(box, onClose) {
     var still = !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var paths = [];

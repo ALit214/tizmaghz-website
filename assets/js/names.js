@@ -155,7 +155,8 @@
       try { W = unfold(window.namesWords); window.namesWords = null; W.names.forEach(function (k, i) { NAMES[i].key = k; }); } catch (e) { W = null; }
       var inTime = late && window.performance.now() - late < 5000;
       late = 0;
-      if (W && inTime) open();
+      if (!W) { doc.head.removeChild(asked); asked = null; return; }
+      if (inTime) open();
     };
     asked.onerror = function () { doc.head.removeChild(asked); asked = null; };
     doc.head.appendChild(asked);
