@@ -16,6 +16,9 @@
   }
   function say(x) { why.textContent = x; why.hidden = false; }
   look();
+  if (at && (b.hasAttribute('data-round') || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))) {
+    var f = document.createElement('script'); f.src = new URL('find.js', at).href; document.head.appendChild(f);
+  }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.keepIcon = e; });
   window.addEventListener('appinstalled', function () { window.keepIcon = null; });
   window.keepLook = look;

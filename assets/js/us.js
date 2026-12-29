@@ -32,6 +32,7 @@
     try { doc.dispatchEvent(new CustomEvent('tz:burst', { detail: el })); } catch (e) {   }
   }
   function focus(el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  function bring(el, by, to, calm) { try { doc.dispatchEvent(new CustomEvent('tz:show', { detail: { el: el, by: by, to: to, calm: calm } })); } catch (e) {   } }
   function setSwitch(b, lit) {
     b.setAttribute('aria-checked', lit ? 'true' : 'false');
     var st = $('.mx-state', b);
@@ -124,10 +125,12 @@
       ask.hidden = false;
       announce((r.fat ? '' : time.textContent + ' ') + q.textContent);
       focus((r.fat ? fats : depths)[0]);
+      bring(ask, null, (r.fat ? fats : depths).slice(-1)[0]);
     }
     on(send, 'click', function () {
       if (game.getAttribute('data-state') !== 'ready') return;
       var r = rounds[n - 1];
+      bring($('.lx-frame', game), send);
       if (reduce.matches) { showAsk(); return; }
       var secs = 0.5 + r.d * 0.11;
       game.style.setProperty('--ue-y', (r.d * CM - 14) + 'px');
@@ -156,6 +159,7 @@
         focus(last ? again : next);
       }
       announce(spoken(feedback));
+      bring(feedback, b, right && (last ? again : next), true);
     }
     depths.forEach(function (b) {
       on(b, 'click', function () {
@@ -174,8 +178,8 @@
         answer(b, right, right ? feedback.getAttribute('data-fat-after') : fatLine.textContent, true);
       });
     });
-    on(next, 'click', function () { start(n + 1, true); focus(send); });
-    on(again, 'click', function () { start(1, true); focus(send); });
+    on(next, 'click', function () { start(n + 1, true); focus(send); bring($('.lx-frame', game), send); });
+    on(again, 'click', function () { start(1, true); focus(send); bring($('.lx-frame', game), send); });
     start(1, false);
   })();
   (function () {
@@ -201,6 +205,7 @@
         feedback.classList.add('is-shown');
         announce(spoken(feedback));
         if (right) celebrate(b);
+        bring(feedback, b, null, true);
       });
     });
     $all('.mx-head-pic', list).forEach(function (pic) {

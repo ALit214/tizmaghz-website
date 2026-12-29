@@ -204,12 +204,12 @@ function makePerson(chest) {
     var light = nx * SUN[0] + ny * SUN[1] + nz * SUN[2], v = 0.5 + 0.5 * light, t = (v - 0.52) / 0.48, low = y > 56 ? (y - 56) / 60 : 0;
     t = t < -0.6 ? -0.6 : t;
     t -= 0.34 * low * low;
-    if (t > 0) { out[k] = 194 + 25 * t; out[k + 1] = 180 + 27 * t; out[k + 2] = 230 + 17 * t; } else {
-      out[k] = 194 + 58 * t; out[k + 1] = 180 + 60 * t; out[k + 2] = 230 + 46 * t; }
+    if (t > 0) { out[k] = 164 + 38 * t; out[k + 1] = 149 + 41 * t; out[k + 2] = 204 + 27 * t; } else {
+      out[k] = 164 + 62 * t; out[k + 1] = 149 + 64 * t; out[k + 2] = 204 + 48 * t; }
   }
   function view(mm, u0, v0, u1, v1, deep) {
     var W = Math.ceil((u1 - u0) / mm), H = Math.ceil((v1 - v0) / mm), n = W * H;
-    return { mm: mm, u0: u0, v0: v0, W: W, H: H, at: 0, rgb: new Uint8ClampedArray(n * 4), shade: new Uint8Array(n), near: deep ? new Float32Array(n) : null,
+    return { mm: mm, u0: u0, v0: v0, W: W, H: H, at: 0, rgb: new Uint8ClampedArray(n * 4), z: new Float32Array(n), shade: new Uint8Array(n), near: deep ? new Float32Array(n) : null,
         far: deep ? new Float32Array(n) : null, deep: deep }; }
   var EDGE = 142, ARM = [[104, 0, 130, 46], [196, 26, 330, 42], [120, 42, 520, 34]];
   function bone(x, y, z, A, B) {
@@ -246,8 +246,9 @@ function makePerson(chest) {
         var a = least < 0.05 ? 1 : 0.5 - least / mm; if (a < 0.01) a = 0; if (!a && !flat) continue;
         if (a) { var X = ox + close * LX, Y = oy + close * LY, Z = Math.max(EDGE + 1, oz + close * LZ), nx = rest(X + 1, Y, Z) - rest(X - 1, Y, Z),
             ny = rest(X, Y + 1, Z) - rest(X, Y - 1, Z), nz = rest(X, Y, Z + 1) - rest(X, Y, Z - 1), l = sqrt(nx * nx + ny * ny + nz * nz) || 1;
-          tone(nx / l, ny / l, nz / l, Y, V.rgb, e); } else flat = 1;
+          tone(nx / l, ny / l, nz / l, Y, V.rgb, e); V.z[k] = close; } else flat = 1;
         V.rgb[e + 3] = 255 * Math.max(a > 1 ? 1 : a, flat); } else V.rgb[e + 3] = 255;
+      if (flat > 0.5) V.z[k] = (EDGE - oz) / LZ;
       if (flat) { V.rgb[e] += (150 - V.rgb[e]) * flat; V.rgb[e + 1] += (134 - V.rgb[e + 1]) * flat; V.rgb[e + 2] += (200 - V.rgb[e + 2]) * flat; }
     }
   }
@@ -279,8 +280,28 @@ function makePerson(chest) {
       var X = ox + t * LX, Y = oy + t * LY, Z = oz + t * LZ, d0 = skin(X, Y, Z, true), nx = skin(X + 2, Y, Z, true) - skin(X - 2, Y, Z, true),
           ny = skin(X, Y + 2, Z, true) - skin(X, Y - 2, Z, true), nz = (skin(X, Y, Z + 5, true) - skin(X, Y, Z - 5, true)) * 0.4,
               l = sqrt(nx * nx + ny * ny + nz * nz) || 1;
-      tone(nx / l, ny / l, nz / l, Y, V.rgb, e); V.rgb[e + 3] = 255 * hit;
+      tone(nx / l, ny / l, nz / l, Y, V.rgb, e); V.rgb[e + 3] = 255 * hit; V.z[k] = t;
     }
+  }
+  function liner(A, B, wide) {
+    var W = A.W, H = A.H, STEP = 16, z = new Float32Array(W * H), d = new Float32Array(W * H), at = 0;
+    function less(k, m, by) { if (d[m] + by < d[k] && Math.abs(z[k] - z[m]) < STEP) d[k] = d[m] + by; }
+    function sweep(j, up) {
+      for (var n = 0; n < W; n++) { var i = up ? W - 1 - n : n, k = j * W + i, s = up ? 1 : -1, r = k + s * W;
+        if (n) less(k, k + s, 1); if (up ? j < H - 1 : j) { less(k, r, 1); if (i) less(k, r - 1, 1.41); if (i < W - 1) less(k, r + 1, 1.41); } }
+    }
+    function paint(V, j, di, dj) {
+      if (j >= V.H || j + dj < 0 || j + dj >= H) return;
+      for (var i = Math.max(0, -di), e = (j * V.W + i) * 4, k = (j + dj) * W + i + di; i < V.W && i + di < W; i++, k++, e += 4) {
+        var a = wide - d[k]; if (a > 0) { a = 0.7 * (a > 1 ? 1 : a); V.rgb[e] += (236 - V.rgb[e]) * a; V.rgb[e + 1] += (224 - V.rgb[e + 1]) * a; V.rgb[e + 2] += (255 - V.rgb[e + 2]) * a; } }
+    }
+    var PASS = [
+      function (j) { for (var i = 0, k = j * W, y = j - B.j; i < W; i++, k++) { var x = i - B.i, m = y * B.W + x; d[k] = 99;
+        z[k] = A.rgb[k * 4 + 3] > 127 ? A.z[k] : x >= 0 && y >= 0 && x < B.W && y < B.H && B.rgb[m * 4 + 3] > 127 ? B.z[m] : 1e6; } },
+      function (j) { for (var i = 0, k = j * W; i < W; i++, k++) { var a = i < W - 1 ? z[k + 1] - z[k] : 0, b = j < H - 1 ? z[k + W] - z[k] : 0;
+        if (a > STEP || b > STEP) d[k] = 0; if (a < -STEP) d[k + 1] = 0; if (b < -STEP) d[k + W] = 0; } },
+      function (j) { sweep(j); }, function (j) { sweep(H - 1 - j, true); }, function (j) { paint(A, j, 0, 0); paint(B, j, B.i, B.j); }];
+    return function () { PASS[at / H | 0](at % H); return ++at === PASS.length * H; };
   }
   function sheet(V) { var k = document.createElement('canvas'); k.width = V.W; k.height = V.H; return k; }
   function lay(V, data) { var k = sheet(V); k.getContext('2d').putImageData(new ImageData(data, V.W, V.H), 0, 0); return k; }
@@ -292,11 +313,13 @@ function makePerson(chest) {
   function join(V, list) { var k = sheet(V), g = k.getContext('2d'); list.forEach(function (w) { g.drawImage(w[0], w[1] || 0, w[2] || 0); }); return k; }
   function work(ms) {
     var t = Date.now(); if (!whole) size(1.25, 0.9);
-    function made(V, line) { while (V.at < V.H) { line(V, V.at++); if (Date.now() - t > ms) return false; }
-      if (!V.paper) { V.paper = lay(V, V.rgb); V.dark = dim(V); } return true; }
-    if (!made(far, pieceRow) || !made(whole, row)) return false;
+    function made(V, line) { while (V.at < V.H) { line(V, V.at++); if (Date.now() - t > ms) return false; } return true; }
+    function lined(A, B, mm) { if (A.paper) return true; if (!A.line) A.line = liner(A, B, mm / A.mm);
+      while (!A.line()) if (Date.now() - t > ms) return false;
+      [A, B].forEach(function (V) { V.paper = lay(V, V.rgb); V.dark = dim(V); V.z = null; }); A.line = null; return true; }
+    if (!made(far, pieceRow) || !made(whole, row) || !lined(whole, far, 3.4)) return false;
     if (!whole.all) { whole.all = join(whole, [[far.paper, far.i, far.j], [whole.paper]]); whole.dark = join(whole, [[whole.dark], [far.dark, far.i, far.j]]); }
-    if (!made(by, pieceRow) || !made(chestView, row)) return false;
+    if (!made(by, pieceRow) || !made(chestView, row) || !lined(chestView, by, 1.5)) return false;
     if (!cut) { cut = sheet(chestView); cutData = cut.getContext('2d').createImageData(chestView.W, chestView.H); dark = sheet(chestView);
       darkData = dark.getContext('2d').createImageData(chestView.W, chestView.H);
       for (var i = 0; i < darkData.data.length; i += 4) { darkData.data[i] = 20; darkData.data[i + 1] = 11; darkData.data[i + 2] = 38; } last = ''; }

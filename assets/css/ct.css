@@ -3,6 +3,10 @@
 .js .ct-path-art .lx-beam-art:not(.is-on), .js .lx-journey:not([data-step="6"]) .ct-block { opacity: 0; }
 .ct-panel { transition: opacity 0.35s ease; }
 .js .ct-panel { opacity: 0.32; }
+.js .lx-journey:is([data-step="3"], [data-step="5"], [data-step="6"], [data-step="7"]) .ct-front,
+.js .lx-journey:is([data-step="2"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"]) .ct-side,
+.js .lx-journey:is([data-step="2"], [data-step="3"], [data-step="4"]) .ct-screen, .js .lx-journey[data-step="7"] .ct-scale { opacity: 0.7; }
+.js .lx-journey .ct-path-art .lx-part-art.is-past:not(.is-lit) { opacity: 1; }
 .js .lx-journey[data-step="1"] :is(.ct-side, .ct-screen), .js .lx-journey[data-step="2"] .ct-front,
 .js .lx-journey[data-step="3"] .ct-side, .js .lx-journey[data-step="4"] .ct-front, .js .lx-journey[data-step="5"] .ct-screen,
 .js .lx-journey[data-step="6"] :is(.ct-screen, .ct-scale), .js .lx-journey[data-step="7"] :is(.ct-screen, .ct-tiles) { opacity: 1; }

@@ -106,12 +106,24 @@
     for (var n of await names()) if (await marked(n)) return;
     await r.unregister();
   }
+  async function allowed() {
+    for (var go = 0; ; go++) {
+      try { await (await nav.serviceWorker.register(HERE + 'sw.js', { scope: HERE + 'kept.try/', updateViaCache: 'none' })).unregister(); return; }
+      catch (x) {
+        var s = await get(HERE + 'sw.js').catch(function () { return {}; });
+        if (!s.ok || !/javascript/.test(s.type)) throw trouble('broke');
+        if (go) throw trouble('cannot');
+      }
+    }
+  }
   async function keep(l, step, signal) {
     var name = 'kept-' + l.print, c, done = 0, todo = l.files.slice(), failed = null;
     try {
       await nav.serviceWorker.getRegistration(HERE); c = await caches.open(name); await c.delete(HERE + 'kept.by');
       await c.put(HERE + 'kept.json', new Response(l.text, { headers: { 'Content-Type': 'application/json' } }));
     } catch (x) { throw /Quota/.test(x.name) ? x : trouble('cannot'); }
+    if (!await mine()) await Promise.race([allowed(), new Promise(function (f, no) { setTimeout(function () { no(trouble('broke')); }, 30000); })]);
+    if (signal.aborted) throw trouble('stopped');
     var s = nav.storage && nav.storage.estimate ? await nav.storage.estimate().catch(function () { return {}; }) : {};
     if (s.quota) {
       var need = 0;

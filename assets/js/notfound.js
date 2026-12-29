@@ -391,6 +391,25 @@
     });
   });
   show(root.getAttribute('data-nf') || 'en');
+  (function () {
+    var path = window.location.pathname, word;
+    try { path = window.sessionStorage.getItem('lost') || path; window.sessionStorage.removeItem('lost'); } catch (e) {   }
+    try { path = decodeURIComponent(path); } catch (e) {   }
+    function bare(s) { return s.toLowerCase().replace(/(index)?\.[a-z0-9]{2,5}$/, '').replace(/[-_\s\u200c]+/g, ''); }
+    word = bare(path.replace(/\/+$/, '').split('/').pop());
+    if (word.length < 3 || word === '404') return;
+    each('[data-nf-near]', function (at) {
+      var d = DATA[at.getAttribute('data-nf-near')];
+      var hits = d.pages.filter(function (p) {
+        var own = bare(p[1].replace(/index\.html$/, '').replace(/\/+$/, '').split('/').pop());
+        return own === word || (word.length > 3 && (own.indexOf(word) >= 0 || word.indexOf(own) >= 0));
+      }).slice(0, 2);
+      if (!hits.length) return;
+      at.textContent = d.near + ' ';
+      hits.forEach(function (p, k) { var a = doc.createElement('a'); a.href = p[1]; a.textContent = p[0]; if (k) at.appendChild(doc.createTextNode(d.dir === 'rtl' ? '\u060c ' : ', ')); at.appendChild(a); });
+      at.hidden = false; root.setAttribute('data-near', '');
+    });
+  })();
   var DIGITS = { fa: '۰۱۲۳۴۵۶۷۸۹', ar: '٠١٢٣٤٥٦٧٨٩' };
   each('[data-year]', function (el) {
     var lang = el.getAttribute('data-year'), now = new Date(), year = String(now.getFullYear());

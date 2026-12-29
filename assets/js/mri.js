@@ -75,6 +75,9 @@
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(room);
     on(window, 'resize', function () { if (tuner.offsetWidth !== wide) room(); });
   })();
+  function bring(el, by, calm) {
+    try { doc.dispatchEvent(new CustomEvent('tz:show', { detail: { el: el, by: by, calm: calm } })); } catch (e) {   }
+  }
   (function () {
     var game = $('.mx-game');
     var sw = game && $('[data-mx-gradient]', game);
@@ -108,6 +111,7 @@
       band = 0;
       render();
       announce(say(lit ? 'on' : 'off'));
+      bring(status, sw);
     });
     bands.forEach(function (b) {
       on(b, 'click', function () {
@@ -117,6 +121,7 @@
         announce(say('after'));
       });
     });
+    $all('.mx-nums span', game).forEach(function (s, k) { on(s, 'click', function () { if (bands[k]) bands[k].click(); }); });
     on(narrowBtn, 'click', function () {
       if (narrowBtn.getAttribute('aria-disabled') === 'true') return;
       narrow = !narrow;
@@ -150,6 +155,7 @@
         feedback.classList.add('is-shown');
         announce(spoken(feedback));
         if (right) celebrate(b);
+        bring(feedback, b, true);
       });
     });
     $all('.mx-head-pic', list).forEach(function (pic) {
@@ -196,6 +202,15 @@
     }
     function home(t) { return t.style.getPropertyValue('--home'); }
     function end(t) { return t.style.getPropertyValue('--end'); }
+    var pressed = null;
+    function under(b) {
+      pressed = b;
+      if (list.parentNode === b.parentNode) b.parentNode.removeChild(list);
+      var last = b, n;
+      while ((n = last.nextElementSibling) && Math.abs(n.offsetTop - b.offsetTop) < 8) last = n;
+      b.parentNode.insertBefore(list, last.nextSibling);
+    }
+    on(window, 'resize', function () { if (pressed) under(pressed); });
     function pick(b) {
       finish();
       var id = b.getAttribute('data-item');
@@ -205,10 +220,12 @@
       answers.forEach(function (a) { a.classList.toggle('is-current', a === li); });
       list.classList.add('is-shown');
       list.setAttribute('data-result', inside ? 'in' : 'out');
+      under(b);
       b.setAttribute('data-state', inside ? 'in' : 'out');
       $('[data-mx-state]', b).textContent = SEP + $('.mx-badge', li).textContent;
       again.hidden = false;
       announce(spoken(li));
+      bring(list, b);
       if (!t) return;
       function done() {
         t.style.transform = inside ? end(t) : home(t);

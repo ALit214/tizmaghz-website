@@ -14,6 +14,7 @@
     announcer.textContent = '';
     saying = setTimeout(function () { announcer.textContent = text; }, 150);
   }
+  function bring(el, by, calm) { try { doc.dispatchEvent(new CustomEvent('tz:show', { detail: { el: el, by: by, calm: calm } })); } catch (e) {   } }
   var s1 = $('[data-xg1]');
   if (s1) {
     var RIGHT = JSON.parse(s1.getAttribute('data-answers'));
@@ -51,7 +52,7 @@
         picked[part] = b.getAttribute('data-shade');
         $all('.xg-shade[data-part="' + part + '"]', s1).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
         s1.setAttribute('data-' + part, picked[part]);
-        if (PARTS.every(function (k) { return picked[k]; })) judge1();
+        if (PARTS.every(function (k) { return picked[k]; })) { judge1(); bring(box1, b, true); }
       });
     });
     on($('[data-xg1-again]', s1), 'click', function () {
@@ -85,6 +86,7 @@
       clearTimeout(shown);
       s2.setAttribute('data-view', side ? 'side' : 'front');
       turn.textContent = turn.getAttribute(side ? 'data-front' : 'data-side');
+      bring($('svg', s2), turn);
       if (side) {
         var ok = answer === right2;
         counts.forEach(function (o) {
@@ -94,7 +96,7 @@
         });
         $('.verdict', box2).textContent = box2.getAttribute(ok ? 'data-right' : 'data-wrong');
         box2.setAttribute('data-result', ok ? 'right' : 'wrong');
-        shown = setTimeout(function () { box2.classList.add('is-shown'); announce(box2.textContent); }, reduce.matches ? 0 : 1300);
+        shown = setTimeout(function () { box2.classList.add('is-shown'); announce(box2.textContent); bring(box2, turn); }, reduce.matches ? 0 : 1300);
       } else {
         answer = null;
         turn.setAttribute('aria-disabled', 'true');

@@ -35,6 +35,15 @@
   function celebrate(el) {
     try { doc.dispatchEvent(new CustomEvent('tz:burst', { detail: el })); } catch (e) {   }
   }
+  function bring(el, by, to, calm) {
+    try { doc.dispatchEvent(new CustomEvent('tz:show', { detail: { el: el, by: by, to: to, calm: calm } })); } catch (e) {   }
+  }
+  function onDemand(open) {
+    function here() { open(location.hash.slice(1)); }
+    here();
+    on(window, 'hashchange', here);
+    on(doc, 'tz:goto', function (ev) { open(String(ev.detail || '')); });
+  }
   (function () {
     var box = $('.lx-room');
     if (!box) return;
@@ -71,10 +80,13 @@
       });
     }
     titles(false);
+    var notes = $all('.lx-room-note[data-for]', box.parentNode);
+    function noted(id) { notes.forEach(function (n) { n.classList.toggle('is-shown', n.getAttribute('data-for').split(' ').indexOf(id) >= 0); }); }
     function show(id, say) {
       spots.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-part') === id ? 'true' : 'false'); });
       parts.forEach(function (li) { li.classList.toggle('is-current', li.getAttribute('data-part') === id); });
       $all('.lx-lit', box).forEach(function (g) { g.setAttribute('class', 'lx-lit' + (g.getAttribute('data-for') === id ? ' is-lit' : '')); });
+      noted(id);
       if (say) announce(spoken(doc.getElementById('room-' + id)));
     }
     function setView(list) {
@@ -82,7 +94,8 @@
       view.textContent = view.getAttribute(list ? 'data-drawing' : 'data-list');
       titles(list);
     }
-    spots.forEach(function (b) { on(b, 'click', function () { show(b.getAttribute('data-part'), true); }); });
+    onDemand(function (id) { if (parts.some(function (li) { return li.id === id; })) show(id.slice(5)); });
+    spots.forEach(function (b) { on(b, 'click', function () { var id = b.getAttribute('data-part'); show(id, true); bring(doc.getElementById('room-' + id), b); }); });
     on(view, 'click', function () {
       setView(box.getAttribute('data-view') !== 'list');
       announce(view.textContent);
@@ -116,8 +129,10 @@
       var id = steps[step - 1].getAttribute('data-part');
       box.setAttribute('data-step', String(step));
       steps.forEach(function (li, k) { li.classList.toggle('is-current', k === step - 1); });
-      marks.forEach(function (m) { m.classList.toggle('is-current', m.getAttribute('data-part') === id); });
-      parts.forEach(function (g) { g.classList.toggle('is-lit', g.getAttribute('data-part') === id); });
+      var past = steps.slice(0, step - 1).map(function (li) { return li.getAttribute('data-part'); });
+      function been(e) { var p = e.getAttribute('data-part'); e.classList.toggle('is-past', p !== id && past.indexOf(p) > -1); }
+      marks.forEach(function (m) { m.classList.toggle('is-current', m.getAttribute('data-part') === id); been(m); });
+      parts.forEach(function (g) { g.classList.toggle('is-lit', g.getAttribute('data-part') === id); been(g); });
       beams.forEach(function (g) { g.classList.toggle('is-on', +g.getAttribute('data-at') <= step); });
       progress.textContent = fill(progress.getAttribute('data-template'), { n: step, total: total });
       disable(back, step === 1);
@@ -146,7 +161,11 @@
       inView(e);
     });
     on(again, 'click', function (e) { step = 1; render(true); place(next, e); inView(e); });
+    marks.forEach(function (m) {
+      on(m, 'click', function () { steps.forEach(function (li, k) { if (li.getAttribute('data-part') === m.getAttribute('data-part')) { step = k + 1; render(true); bring(li, m); } }); });
+    });
     render(false);
+    onDemand(function (id) { steps.forEach(function (li, k) { if (li.id === id) { step = k + 1; render(false); } }); });
   })();
   (function () {
     var field = $('.lx-field');
@@ -341,6 +360,7 @@
       show();
       if (v[0] === 3) celebrate($all('.lx-star', status)[1]);
       announce(fill(T.stars, { n: v[0] }) + '. ' + spoken(result));
+      bring(status, beamBtn);
     });
     on(goodBtn, 'click', function () {
       FIELDS[current].fit.forEach(function (f, i) { tip[i + ' left'] = f[0]; tip[i + ' right'] = f[1]; });
@@ -354,6 +374,7 @@
       load((current + 1) % FIELDS.length);
       announce(T.which[current] + '. ' + T.hint);
       try { beamBtn.focus({ preventScroll: true }); } catch (e) { beamBtn.focus(); }
+      bring(field, beamBtn);
     });
     load(0);
   })();
@@ -449,11 +470,12 @@
       stages().forEach(function (li, k) { mark(li, li.getAttribute('data-stage') === ORDER[k] ? 'right' : 'wrong'); });
       right.hidden = !ok;
       notYet.hidden = ok;
-      if (!ok) notYet.textContent = fill(notYet.getAttribute('data-template'), { n: n });
+      if (!ok) notYet.textContent = n ? fill(notYet.getAttribute('data-template'), { n: n }) : notYet.getAttribute('data-none');
       feedback.setAttribute('data-result', ok ? 'right' : 'wrong');
       feedback.classList.add('is-shown');
       announce(ok ? $('span:last-child', right).textContent : notYet.textContent);
       if (ok) celebrate(check);
+      bring(feedback, check, null, true);
     });
     if (showBtn) on(showBtn, 'click', function () {
       if (list.hasAttribute('data-shown')) { arrange(mixed()); announce(task.textContent); return; }
@@ -466,6 +488,9 @@
       announce($('span:last-child', right).textContent);
     });
     on(mixBtn, 'click', function () { arrange(mixed()); announce(task.textContent); });
+    $all('.lx-first a[href="#pathway"]').forEach(function (a) {
+      on(a, 'click', function () { var b = $('[data-lx-show]', box); if (b && !list.hasAttribute('data-shown')) b.click(); });
+    });
     right.hidden = true;
     arrange(FIRST);
   })();
