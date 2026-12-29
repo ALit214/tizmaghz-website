@@ -320,7 +320,17 @@
   var BALL = '<svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><ellipse cx="31" cy="52" rx="22" ry="5" fill="#000" opacity=".12"/>' +
     '<path d="M10 30 L16 13 L29 7 L44 10 L53 22 L51 39 L41 50 L24 51 L12 43 Z" fill="#F3F0E8" stroke="#B9B2A3" stroke-width="1.2" stroke-linejoin="round"/>' +
     '<path d="M16 13 L27 24 L29 7 M27 24 L44 10 M27 24 L36 34 L53 22 M36 34 L41 50 M36 34 L22 38 L12 43 M22 38 L24 51 M22 38 L27 24 M10 30 L22 38" fill="none" stroke="#C9C2B3" stroke-width="1" stroke-linejoin="round"/>' +
-    '<path d="M27 24 L36 34 L22 38 Z" fill="#E2DCCF"/><path d="M36 34 L53 22 L51 39 L41 50 Z" fill="#E9E4D8"/></svg>';
+    '<path d="M27 24 L36 34 L22 38 Z" fill="#E2DCCF"/><path d="M36 34 L53 22 L51 39 L41 50 Z" fill="#E9E4D8"/>' +
+    around([[10, 30], [16, 13], [29, 7], [44, 10], [53, 22], [51, 39], [41, 50], [24, 51], [12, 43]], 6.5) + '</svg>';
+  function around(points, d) {
+    var n = points.length, area = 0, s;
+    points.forEach(function (p, i) { var q = points[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }); s = area > 0 ? 1 : -1;
+    function out(u, v) { var l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [s * (v[1] - u[1]) / l, s * (u[0] - v[0]) / l]; }
+    return '<polygon class="paper-ring" points="' + points.map(function (p, i) {
+      var a = out(points[(i + n - 1) % n], p), b = out(p, points[(i + 1) % n]), x = a[0] + b[0], y = a[1] + b[1], l = Math.max(0.5, (x * x + y * y) / 2);
+      return (p[0] + x / l * d).toFixed(1) + ',' + (p[1] + y / l * d).toFixed(1);
+    }).join(' ') + '"/>';
+  }
   var FLY = '<svg viewBox="0 0 24 22" aria-hidden="true" focusable="false"><g class="w"><ellipse cx="7.5" cy="7" rx="6.5" ry="3.6" transform="rotate(-28 7.5 7)" fill="rgba(210,225,255,.55)" stroke="rgba(120,130,160,.8)" stroke-width=".7"/>' +
     '<ellipse cx="16.5" cy="7" rx="6.5" ry="3.6" transform="rotate(28 16.5 7)" fill="rgba(210,225,255,.55)" stroke="rgba(120,130,160,.8)" stroke-width=".7"/></g>' +
     '<ellipse cx="12" cy="13" rx="3.6" ry="5.6" fill="#24212E" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><circle cx="12" cy="6.6" r="2.7" fill="#2E2A3A"/>' +
@@ -422,7 +432,7 @@
     for (i = NX - 1; i >= 0; i--) rim.push(v(i, NY)); for (j = NY - 1; j > 0; j--) rim.push(v(0, j));
     var ridges = [];
     T.forEach(function (t) { for (var e = 0; e < 3; e++) { var p = t[e], q = t[(e + 1) % 3]; if (Math.abs(p.h - q.h) > 6.5 && rnd() < 0.55) ridges.push('M' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + 'L' + q.x.toFixed(1) + ' ' + q.y.toFixed(1)); } });
-    return { faces: faces, rim: rim.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '), ridges: ridges, fold: 'M' + foldPts.join(' L') };
+    return { faces: faces, rim: rim.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '), ring: around(rim.map(function (q) { return [q.x, q.y]; }), 3), ridges: ridges, fold: 'M' + foldPts.join(' L') };
   }
   var SHEETS = null;
   function sheets() {
@@ -555,7 +565,7 @@
         '<polygon points="0,' + foldY(0) + ' 200,' + foldY(200) + ' 200,150 0,150" fill="url(#' + id + 's)"/>';
     }
     return s + '<path d="' + S0.fold + '" fill="none" stroke="#9C9483" stroke-width="1" stroke-linecap="round"/></g>' +
-      '<polygon points="' + S0.rim + '" fill="none" stroke="#B3AC9C" stroke-width=".9" stroke-linejoin="round"/></svg>';
+      '<polygon points="' + S0.rim + '" fill="none" stroke="#B3AC9C" stroke-width=".9" stroke-linejoin="round"/>' + S0.ring + '</svg>';
   }
   var handWaiting = {}, handFailed = {};
   function hand(l, then) {

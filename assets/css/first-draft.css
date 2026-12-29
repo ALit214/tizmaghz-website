@@ -145,7 +145,8 @@ main.fd { display: block; min-height: 100vh; padding-bottom: 8px; }
 .bk:not(.bad-mess) .bk-junk { opacity: 0; }
 .bk:not(.bad-mess) .pball { opacity: 0; translate: 0 70px; rotate: 120deg; pointer-events: none; }
 .pball:focus, .sheet-btn:focus { outline: none; }
-.pball:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 50%; }
+.paper-ring { fill: none; stroke: none; }
+.pball:focus-visible .paper-ring, .sheet-btn:focus-visible .paper-ring { stroke: var(--focus); stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pball.is-open { visibility: hidden; }
 .pball.wobble svg { animation: fd-rustle 0.45s ease; }
 @keyframes fd-rustle { 0% { rotate: 0deg; } 20% { rotate: -9deg; } 45% { rotate: 7deg; } 70% { rotate: -4deg; } 100% { rotate: 0deg; } }
@@ -154,8 +155,7 @@ main.fd { display: block; min-height: 100vh; padding-bottom: 8px; }
 .sheet { position: absolute; z-index: 9; }
 .sheet-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sheet-btn svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.sheet-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 10px; }
-@media (forced-colors: active) { .pball:focus-visible, .sheet-btn:focus-visible { outline: 3px solid CanvasText; } }
+@media (forced-colors: active) { .pball:focus-visible .paper-ring, .sheet-btn:focus-visible .paper-ring { stroke: CanvasText; } }
 .bk-fly { position: absolute; left: 0; top: 0; z-index: 8; width: 22px; height: 20px; margin: -10px 0 0 -11px; pointer-events: none; }
 .bk-fly svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bk-fly .w { transform-origin: 12px 8px; }
@@ -201,8 +201,9 @@ main.fd { display: block; min-height: 100vh; padding-bottom: 8px; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 25%, transparent);
 }
 .bk-cell:hover span { transform: scale(1.15); }
-.bk-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
-@media (forced-colors: active) { .bk-cell span { forced-color-adjust: none; } }
+.bk-cell:focus-visible { outline: none; }
+.bk-cell:focus-visible span { outline: 2px solid var(--focus); outline-offset: 5px; }
+@media (forced-colors: active) { .bk-cell span { forced-color-adjust: none; } .bk-cell:focus-visible span { outline-color: CanvasText; } }
 .bk-c-bar { top: 10px; inset-inline-end: 18%; }
 .bk-c-under { bottom: -17px; inset-inline-end: 34%; }
 .bk-c-menu { bottom: -14px; inset-inline-end: 10px; }

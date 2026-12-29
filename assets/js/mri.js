@@ -51,20 +51,29 @@
     var stops = $all('.mx-stops li', tuner);
     var said = $all('[data-mx-say]', tuner);
     var wait = 0;
-    function render(say) {
-      var k = Math.max(0, Math.min(STOPS.length - 1, parseInt(range.value, 10) || 0));
+    var places = STOPS.map(function (v) { return v.at; });
+    function render(k, quiet) {
       var v = STOPS[k];
       $all('[data-mx-v]', tuner).forEach(function (b) { b.textContent = v[b.getAttribute('data-mx-v')]; });
-      if (marker) marker.style.left = (100 * v.at).toFixed(2) + '%';
       stops.forEach(function (li, i) { li.classList.toggle('is-current', i === k); });
       range.setAttribute('aria-valuetext', fill(tpl, { t: v.t }));
-      if (!say) return;
       clearTimeout(wait);
+      if (quiet) return;
       wait = setTimeout(function () { announce(said.map(spoken).join(' ')); }, 450);
     }
-    on(range, 'input', function () { render(true); });
-    on(range, 'change', function () { render(true); });
-    render(false);
+    var slide = window.slides.go(range, function (place) { if (marker) marker.style.left = (100 * window.slides.between(places, place)).toFixed(2) + '%'; }, render);
+    var boxes = $all('.mx-readouts li', tuner), wide = 0;
+    function numbers(v) { $all('[data-mx-v]', tuner).forEach(function (b) { b.textContent = v[b.getAttribute('data-mx-v')]; }); }
+    function room() {
+      var most = boxes.map(function (li) { li.style.minHeight = ''; return 0; });
+      STOPS.forEach(function (v) { numbers(v); boxes.forEach(function (li, i) { most[i] = Math.max(most[i], Math.ceil(li.getBoundingClientRect().height)); }); });
+      boxes.forEach(function (li, i) { li.style.minHeight = most[i] + 'px'; });
+      numbers(STOPS[slide.stop()]);
+      wide = tuner.offsetWidth;
+    }
+    room();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(room);
+    on(window, 'resize', function () { if (tuner.offsetWidth !== wide) room(); });
   })();
   (function () {
     var game = $('.mx-game');

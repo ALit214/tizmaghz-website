@@ -47,26 +47,24 @@
     var reach = $('[data-ux-reach]', box);
     var lines = $all('[data-ux-pitch-lines] p', box);
     var last = stops.length - 1;
-    function render(say) {
-      var k = +range.value;
+    function render(k, quiet) {
       var level = k < last / 2 ? 'low' : (k > last / 2 ? 'high' : 'mid');
       range.setAttribute('aria-valuetext', stops[k]);
       stop.textContent = stops[k];
-      detail.style.width = (20 + 80 * k / last) + '%';
-      reach.style.width = (100 - 80 * k / last) + '%';
       box.setAttribute('data-level', level);
       lines.forEach(function (p) { p.classList.toggle('is-current', p.getAttribute('data-when') === level); });
-      if (say) {
-        clearTimeout(later);
+      clearTimeout(later);
+      if (!quiet) {
         later = setTimeout(function () {
           var line = lines.filter(function (p) { return p.classList.contains('is-current'); })[0];
           if (line) announce(line.textContent);
         }, 700);
       }
     }
-    on(range, 'input', function () { render(true); });
-    on(range, 'change', function () { render(true); });
-    render(false);
+    window.slides.go(range, function (place) {
+      detail.style.width = (20 + 80 * place / last) + '%';
+      reach.style.width = (100 - 80 * place / last) + '%';
+    }, render);
   })();
   (function () {
     var game = $('[data-ux-game]');

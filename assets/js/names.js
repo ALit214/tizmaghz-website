@@ -16,9 +16,10 @@
   var AB = NAMES.filter(function (n) { return n.group === 'a' || n.group === 'b'; });
   var ELDERS = NAMES.filter(function (n) { return n.group === 'c'; });
   var LIT = { teal: [94, 214, 200], coral: [255, 138, 120], magenta: [240, 123, 190], gold: [230, 195, 106], violet: [185, 140, 255], white: [255, 255, 255] };
-  var PICS = ['reading', 'standards', 'devices', 'linac', 'mri', 'ultrasound', 'xray', 'accessibility', 'sitemap', 'notfound', 'firstdraft'];
+  var PICS = ['reading', 'standards', 'devices', 'linac', 'mri', 'ultrasound', 'xray', 'ct', 'accessibility', 'sitemap', 'notfound', 'firstdraft'];
   var CAN = { reading: 'teal coral magenta gold violet', standards: 'teal coral magenta gold violet white', devices: 'teal coral white',
               linac: 'teal', mri: 'teal coral magenta gold violet', ultrasound: 'teal coral magenta gold violet', xray: 'coral',
+              ct: 'teal coral magenta gold violet white',
               accessibility: 'teal coral magenta gold violet white', sitemap: 'teal coral magenta gold violet',
               notfound: 'teal coral magenta gold violet', firstdraft: 'white' };
   var NEED = 21, QUICK = 450, PMIN = 700, PAUSE = 3000, WAIT = 800, LATE = 0.15, STEPS = 25;

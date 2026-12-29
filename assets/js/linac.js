@@ -74,6 +74,7 @@
     function show(id, say) {
       spots.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-part') === id ? 'true' : 'false'); });
       parts.forEach(function (li) { li.classList.toggle('is-current', li.getAttribute('data-part') === id); });
+      $all('.lx-lit', box).forEach(function (g) { g.setAttribute('class', 'lx-lit' + (g.getAttribute('data-for') === id ? ' is-lit' : '')); });
       if (say) announce(spoken(doc.getElementById('room-' + id)));
     }
     function setView(list) {
@@ -124,19 +125,27 @@
       again.hidden = step !== total;
       if (say) announce(progress.textContent + ': ' + spoken(steps[step - 1]));
     }
-    on(back, 'click', function () {
+    function place(b, e) { try { b.focus({ preventScroll: !!e.detail }); } catch (x) { b.focus(); } }
+    function inView(e) {
+      var li = steps[step - 1].getBoundingClientRect(), pic = $('.lx-journey-pic', box).getBoundingClientRect();
+      if (!e.detail || li.top > 72) return;
+      window.scrollBy(0, (li.top - pic.top > 60 && li.top - pic.top < window.innerHeight - 260 ? pic.top : li.top) - 96);
+    }
+    on(back, 'click', function (e) {
       if (step === 1) return;
       step -= 1;
       render(true);
-      if (step === total - 1 && doc.activeElement === again) next.focus();
+      if (step === total - 1 && doc.activeElement === again) place(next, e);
+      inView(e);
     });
-    on(next, 'click', function () {
+    on(next, 'click', function (e) {
       if (step === total) return;
       step += 1;
       render(true);
-      if (step === total) again.focus();
+      if (step === total) place(again, e);
+      inView(e);
     });
-    on(again, 'click', function () { step = 1; render(true); next.focus(); });
+    on(again, 'click', function (e) { step = 1; render(true); place(next, e); inView(e); });
     render(false);
   })();
   (function () {
@@ -376,11 +385,12 @@
     var task = $('.lx-task', box);
     var check = $('[data-lx-check]', box);
     var mixBtn = $('[data-lx-mix]', box);
+    var showBtn = $('[data-lx-show]', box), SHOW = showBtn && showBtn.textContent;
     var feedback = $('[data-lx-path-feedback]', box);
     var right = $('.lx-in-order', feedback);
     var notYet = $('.lx-not-yet', feedback);
     var ORDER = $all('.lx-stage', list).map(function (li) { return li.getAttribute('data-stage'); });
-    var FIRST = { 6: [2, 5, 0, 4, 1, 3], 7: [2, 5, 0, 6, 1, 3, 4] }[ORDER.length] ||
+    var FIRST = { 6: [2, 5, 0, 4, 1, 3], 7: [2, 5, 0, 6, 1, 3, 4], 8: [4, 6, 0, 7, 1, 2, 3, 5] }[ORDER.length] ||
       ORDER.map(function (s, k) { return (k + 1) % ORDER.length; });
     function stages() { return $all('.lx-stage', list); }
     function placed() { return stages().filter(function (li, k) { return li.getAttribute('data-stage') === ORDER[k]; }).length; }
@@ -401,6 +411,7 @@
       feedback.classList.remove('is-shown');
       feedback.removeAttribute('data-result');
       stages().forEach(function (li) { mark(li, null); });
+      if (showBtn) { list.removeAttribute('data-shown'); showBtn.textContent = SHOW; }
     }
     function arrange(order) {
       var by = {};
@@ -424,10 +435,13 @@
       var up = b.hasAttribute('data-lx-up');
       var other = up ? li.previousElementSibling : li.nextElementSibling;
       if (!other) return;
+      var y = b.getBoundingClientRect().top;
       if (up) list.insertBefore(li, other); else list.insertBefore(other, li);
       try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
       buttons();
       quiet();
+      y = b.getBoundingClientRect().top - y;
+      if (y) { try { window.scrollBy({ top: y, behavior: 'instant' }); } catch (e) { window.scrollBy(0, y); } }
       announce(digits(stages().indexOf(li) + 1) + '. ' + $('h3', li).textContent);
     });
     on(check, 'click', function () {
@@ -440,6 +454,16 @@
       feedback.classList.add('is-shown');
       announce(ok ? $('span:last-child', right).textContent : notYet.textContent);
       if (ok) celebrate(check);
+    });
+    if (showBtn) on(showBtn, 'click', function () {
+      if (list.hasAttribute('data-shown')) { arrange(mixed()); announce(task.textContent); return; }
+      arrange(ORDER.map(function (s, k) { return k; }));
+      list.setAttribute('data-shown', '');
+      showBtn.textContent = mixBtn.textContent;
+      right.hidden = false; notYet.hidden = true;
+      feedback.setAttribute('data-result', 'right');
+      feedback.classList.add('is-shown');
+      announce($('span:last-child', right).textContent);
     });
     on(mixBtn, 'click', function () { arrange(mixed()); announce(task.textContent); });
     right.hidden = true;

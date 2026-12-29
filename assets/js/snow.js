@@ -108,7 +108,7 @@
   var strips = doc.querySelector('.strips'), piles = null;
   if (strips) { strips.parentNode.classList.add('sn-host'); piles = { el: decor('canvas', 'sn-cap sn-piles', strips.parentNode), snow: 0.3, drawn: -1 }; }
   var list = [], boxes = [], unread = true, at = { x: 0, y: 0, bar: 0 };
-  var WHOLE = '.sn-logo, .sn-hat, .sn-sym, button, input, select, textarea, summary, .btn, .chip, .story-card, .names-box, .nl, main svg[class*="-art"]:not(.dish-art)';
+  var WHOLE = '.sn-logo, .sn-hat, .sn-sym, button, input, select, textarea, summary, .btn, .chip, .story-card, .names-box, .nl, main svg[class*="-art"]:not(.dish-art), main .cg-frame';
   var range = doc.createRange();
   function gather() {
     var met = new Set(), y = win.pageYOffset, walk = doc.createTreeWalker(body, 4, null), n;
@@ -117,7 +117,7 @@
     function note(el, whole) {
       if (!el || met.has(el)) return;
       met.add(el);
-      var r = el.getBoundingClientRect(), drawn = el.tagName === 'svg';
+      var r = el.getBoundingClientRect(), drawn = el.tagName === 'svg' || el.classList.contains('cg-frame');
       if (r.width) list.push({ el: el, whole: whole, bar: !!bar && bar.contains(el), still: !!el.closest('.sn-corner'), drawn: drawn, top: r.top + y, end: r.bottom + y, from: r.left, wide: r.width });
     }
     all(WHOLE).forEach(function (el) { note(el, true); });

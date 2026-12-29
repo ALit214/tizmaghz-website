@@ -17,9 +17,13 @@
     return q * q * q * a + 3 * q * q * p * b + 3 * q * p * p * c + p * p * p * d;
   }
   var seen = null;
+  function placed(ctx, x, y, r) {
+    var m = ctx.getTransform && ctx.getTransform(), k = ctx.canvas.width / SIZE;
+    return m ? [(m.a * x + m.c * y + m.e) / k, (m.b * x + m.d * y + m.f) / k, r * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) / k] : [x, y, r];
+  }
   function cell(ctx, x, y, r, color, alpha) {
     if (alpha <= 0.01 || r <= 0.2) return;
-    if (seen) seen.push([x, y, r, color, alpha]);
+    if (seen) seen.push(placed(ctx, x, y, r).concat([color, alpha]));
     var glow = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.4);
     glow.addColorStop(0, rgba(color, 0.42 * alpha));
     glow.addColorStop(1, rgba(color, 0));

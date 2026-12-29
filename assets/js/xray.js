@@ -111,18 +111,20 @@
     var rays = $all('.xg3-ray', s3);
     var ENDS = [[Y - F, Y - R], [Y + F, Y - R], [Y - F, Y + R], [Y + F, Y + R]];
     var lines = $all('[data-xg3-lines] [data-when]', s3);
-    var draw = function () {
-      var i = +range.value, o = SPOTS[i], k = (XD - X0) / (o - X0);
+    var draw = function (i) {
+      var o = window.slides.between(SPOTS, i), k = (XD - X0) / (o - X0), full = i % 1 ? function (n) { return n.toFixed(1); } : Math.round;
       var outer = (R + F) * k - F, inner = (R - F) * k + F;
-      $('.xg3-cell', s3).setAttribute('transform', 'translate(' + (o - 360) + ',0)');
+      $('.xg3-cell', s3).setAttribute('transform', 'translate(' + +(o - 360).toFixed(1) + ',0)');
       ENDS.forEach(function (e, n) {
         rays[n].setAttribute('d', 'M' + X0 + ',' + e[0] + ' L' + XD + ',' + (e[0] + (e[1] - e[0]) * k).toFixed(1));
       });
       var blur = $('.xg3-blur', s3), core = $('.xg3-core', s3);
       blur.setAttribute('y', (Y - outer).toFixed(1)); blur.setAttribute('height', (2 * outer).toFixed(1));
       core.setAttribute('y', (Y - inner).toFixed(1)); core.setAttribute('height', (2 * inner).toFixed(1));
-      $('[data-xg3-size]', s3).style.width = Math.min(100, Math.round(100 * outer / 160)) + '%';
-      $('[data-xg3-sharp]', s3).style.width = Math.round(100 * inner / outer) + '%';
+      $('[data-xg3-size]', s3).style.width = Math.min(100, full(100 * outer / 160)) + '%';
+      $('[data-xg3-sharp]', s3).style.width = full(100 * inner / outer) + '%';
+    };
+    var tell = function (i) {
       var when = i <= 1 ? 'tube' : (i >= 3 ? 'det' : 'mid');
       var now = '';
       lines.forEach(function (p) {
@@ -132,7 +134,6 @@
       });
       range.setAttribute('aria-valuetext', now);
     };
-    on(range, 'input', draw);
-    draw();
+    window.slides.go(range, draw, tell);
   }
 })();
