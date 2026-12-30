@@ -349,7 +349,7 @@
   }
   function cornerArt(done) { return done && ART.corner ? ART.corner(true, false) + ART.corner(true, true) : weird(false) + weird(true); }
   function verStr(n) {
-    var steps = Math.floor(n / TOTAL * 6 + 1e-9), v = '\u22120.0000124';
+    var steps = Math.floor(n / TOTAL * 6 + 1e-9), v = '\u22120.0000214';
     if (steps >= 1) v = v.slice(1);
     for (var z = 1; z < steps; z++) v = v.replace('0', '*');
     return v;
