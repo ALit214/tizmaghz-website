@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var doc = document, win = window, root = doc.documentElement, WORDS = {"en":{"near":"Perhaps you meant:","back":"Back","forward":"Forward","reload":"Refresh","open":"Search this site","hint":"A word or a web address","private":"What you type is not sent anywhere.","count":"Results: {n}","count_en":"Results on the English pages: {n}","count_fa":"Results on the Persian pages: {n}","count_ar":"Results on the Arabic pages: {n}","more":"Show all {n} results","some":"With only some of these words:","none":"Nothing found for “{words}”. A shorter word, or another one, often helps.","lost":"No page has this address.","go":"Open {address}","keys":"Ctrl K to search, ↑ ↓ to choose, Enter to open, Esc to close","fail":"The search could not be loaded. Please try again when you are online.","moment":"One moment …","close":"Close"},"fa":{"near":"شاید منظورتان این بوده است:","back":"صفحهٔ قبل","forward":"صفحهٔ بعد","reload":"بارگذاری دوباره","open":"جست‌وجو در سایت","hint":"واژه یا نشانی صفحه","private":"آنچه می‌نویسید به جایی فرستاده نمی‌شود.","count":"{n} نتیجه","count_en":"{n} نتیجه در صفحات انگلیسی","count_fa":"{n} نتیجه در صفحات فارسی","count_ar":"{n} نتیجه در صفحات عربی","more":"نمایش همهٔ {n} نتیجه","some":"صفحه‌هایی که فقط برخی از این واژه‌ها را دارند:","none":"چیزی برای «{words}» پیدا نشد. واژه‌ای کوتاه‌تر، یا واژه‌ای دیگر، اغلب کمک می‌کند.","lost":"صفحه‌ای با این نشانی پیدا نشد.","go":"باز کردن {address}","keys":"Ctrl K جست‌وجو، ↑ ↓ انتخاب، Enter باز کردن، Esc بستن","fail":"جست‌وجو بارگذاری نشد. لطفاً وقتی به اینترنت وصل هستید دوباره امتحان کنید.","moment":"یک لحظه …","close":"بستن"},"ar":{"near":"ربما كان المقصود:","back":"الصفحة السابقة","forward":"الصفحة التالية","reload":"إعادة التحميل","open":"البحث في الموقع","hint":"كلمة أو عنوان صفحة","private":"ما يُكتب هنا لا يُرسَل إلى أي مكان.","count":"النتائج: {n}","count_en":"نتائج الصفحات الإنجليزية: {n}","count_fa":"نتائج الصفحات الفارسية: {n}","count_ar":"نتائج الصفحات العربية: {n}","more":"عرض كل النتائج ({n})","some":"صفحات فيها بعض هذه الكلمات فقط:","none":"لا نتائج عن «{words}». كثيرًا ما تفيد كلمة أقصر، أو كلمة أخرى.","lost":"لا توجد صفحة بهذا العنوان.","go":"فتح {address}","keys":"Ctrl K للبحث، ↑ ↓ للاختيار، Enter للفتح، Esc للإغلاق","fail":"تعذّر تحميل البحث. يمكن المحاولة من جديد عند الاتصال بالإنترنت.","moment":"لحظة …","close":"إغلاق"}}, CSS = ".rb { position: fixed; z-index: 36; display: flex; gap: 6px; bottom: calc(12px + var(--rb-lift, 0px) + env(safe-area-inset-bottom, 0px)); inset-inline-start: max(12px, env(safe-area-inset-left, 0px)); transition: opacity 0.28s ease; } [dir=\"rtl\"] .rb { inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); } .rb-btn { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 0 2px 10px rgba(10, 7, 26, 0.28); } .rb-btn::after { content: ''; position: absolute; inset: -5px -3px; } .rb-btn:hover { background: var(--bg); } .rb-btn svg { display: block; } [dir=\"rtl\"] .rb-back svg, [dir=\"rtl\"] .rb-forward svg { transform: scaleX(-1); } .rb-btn[aria-disabled=\"true\"] { cursor: default; border-color: var(--rule); box-shadow: none; } .rb-btn[aria-disabled=\"true\"] svg { opacity: 0.34; } .rb-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .rb-fade { position: fixed; z-index: 29; inset: auto 0 0; height: calc(88px + var(--rb-lift, 0px) + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 38px), transparent); transition: opacity 0.28s ease; } .rb-off .rb:not(.is-kept), .rb-off .rb-fade { opacity: 0; pointer-events: none; } .rb-off .rb:not(.is-kept) .rb-btn { pointer-events: none; } :root[data-rb] body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); } @media print { .rb, .rb-fade, .sf { display: none !important; } :root[data-rb] body { padding-bottom: 0; } } .sf { position: fixed; inset: calc(var(--sf-top, 0px) + clamp(8px, 7.6vh, 64px)) 0 auto; width: min(640px, calc(100vw - 24px)); max-width: none; margin: 0 auto; padding: 0; max-height: calc(var(--sf-h, 100dvh) - clamp(8px, 7.6vh, 64px) - 12px); border: 1px solid var(--rule); border-radius: var(--round-m); background: var(--paper); color: var(--ink); box-shadow: 0 18px 44px rgba(44, 31, 85, 0.28); font-family: var(--font-text); font-size: 16px; line-height: 1.5; overflow: hidden; } .sf[open] { display: flex; } .sf::backdrop { background: rgba(23, 18, 43, 0.5); } [dir=\"rtl\"] .sf { line-height: 1.75; } .sf-in { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; padding: 16px 16px 6px; } .sf-top { position: relative; flex: none; display: flex; align-items: center; gap: 4px; } .sf-top > svg { position: absolute; inset-inline-start: 16px; pointer-events: none; } .sf-field { appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0 16px; padding-inline-start: 44px; border: 2px solid var(--focus); border-radius: 24px; background: var(--paper); color: var(--ink); font: 500 17px/1.3 var(--font-text); } .sf-field::placeholder { color: var(--muted); opacity: 1; } .sf-field::-webkit-search-cancel-button, .sf-field::-webkit-search-decoration { appearance: none; -webkit-appearance: none; } .sf-field:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; } .sf-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; } .sf-x:hover { background: var(--tint); } .sf-x:focus-visible, .sf-list a:focus-visible, .sf-go:focus-visible, .sf-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; } .sf-x:focus-visible { border-radius: 50%; } .sf-say { flex: none; margin: 10px 0 8px; font-size: 14px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; } .sf-say:empty { margin: 5px 0; } .sf-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -16px; padding-inline: 16px; scroll-padding-block: 52px 14px; } .sf-list:empty { display: none; } .sf-page { margin: 0; padding-top: 6px; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 16.5px; font-weight: 700; line-height: 1.4; } .sf-list a { display: flex; align-items: center; gap: 10px; text-decoration: none; } .sf-list a > span { flex: 1; min-width: 0; } .sf-list svg { flex: none; } [dir=\"rtl\"] .sf-list svg { transform: scaleX(-1); } .sf-page a { min-height: 40px; color: var(--ink); } .sf-page a > span { flex: 0 1 auto; } .sf-page a { margin-inline: -8px; padding-inline: 8px; border-radius: 12px; } .sf-list ul { margin: 2px 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; } .sf-list li a { padding: 8px 12px; border-radius: 12px; background: var(--bg); font-size: 14.5px; color: var(--muted); } .sf-list li svg { color: var(--ink); } .sf-list li a:hover, .sf-list a:focus-visible, .sf-more:focus-visible { background: var(--page-soft); } .sf-page a:hover > span, .sf-list a:hover .sf-part { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } .sf-box[lang=\"fa\"] { --box: #494754; --box-fg: #FFFFFF; --box-line: #9B9AA1; --box-bg: #EDEDEE; } .sf-box[lang=\"en\"] { --box: #72707F; --box-fg: #FFFFFF; --box-line: #B1B0B9; --box-bg: #F1F1F2; } .sf-box[lang=\"ar\"] { --box: #CCCBD5; --box-fg: #17122B; --box-line: #E3E2E8; --box-bg: #F4F4F6; } @media (prefers-color-scheme: dark) { :root:not([data-theme=\"light\"]) .sf-box[lang=\"fa\"] { --box-line: #3E3B4C; --box-bg: #28233D; } :root:not([data-theme=\"light\"]) .sf-box[lang=\"en\"] { --box-line: #504C62; --box-bg: #2B2642; } :root:not([data-theme=\"light\"]) .sf-box[lang=\"ar\"] { --box-line: #6C687E; --box-bg: #302B47; } } :root[data-theme=\"dark\"] .sf-box[lang=\"fa\"] { --box-line: #3E3B4C; --box-bg: #28233D; } :root[data-theme=\"dark\"] .sf-box[lang=\"en\"] { --box-line: #504C62; --box-bg: #2B2642; } :root[data-theme=\"dark\"] .sf-box[lang=\"ar\"] { --box-line: #6C687E; --box-bg: #302B47; } .sf-box { margin: 0 0 14px; padding: 0 12px 2px; border: 1.5px solid var(--box-line); border-radius: 16px; background: var(--box-bg); overflow: clip; } .sf-where { position: sticky; top: 0; z-index: 1; margin: 0 -12px 2px; padding: 7px 14px; background: var(--box); font: 700 14.5px/1.6 'Instrument Sans', 'Vazirmatn', Tahoma, sans-serif; color: var(--box-fg); } .sf-box .sf-where + .sf-page { border-top: 0; } .sf-box li a { background: var(--paper); } .sf-tongue { font-family: var(--font-text); line-height: 1.75; --font-text: 'Vazirmatn', 'Vazirmatn Found', Tahoma, 'Segoe UI', sans-serif; --font-ui: 'Noto Kufi Arabic', var(--font-text); } .sf-tongue[lang=\"en\"] { line-height: 1.5; --font-text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --font-ui: var(--font-text); } .sf-list .sf-tongue[dir=\"ltr\"] svg { transform: none; } .sf-list .sf-tongue[dir=\"rtl\"] svg { transform: scaleX(-1); } .sf-tag { flex: none; padding: 0 9px; border: 1px solid var(--rule); border-radius: 999px; font: 600 12.5px/1.7 'Instrument Sans', 'Vazirmatn Switch', 'Vazirmatn', Tahoma, sans-serif; color: var(--muted); } .sf-some { margin: 4px 0 8px; font-size: 14px; color: var(--muted); } .sf-part { font-weight: 600; color: var(--ink); } .sf mark { padding: 1px 1px; border-radius: 4px; background: var(--page-soft); color: var(--ink); } .sf-list li a:hover mark, .sf-list a:focus-visible mark { background: var(--paper); } .sf.by-keys .sf-list li a:hover:not(:focus) { background: var(--bg); } .sf.by-keys .sf-box li a:hover:not(:focus) { background: var(--paper); } .sf.by-keys .sf-list li a:hover:not(:focus) mark { background: var(--page-soft); } .sf.by-keys a:hover:not(:focus) > span, .sf.by-keys .sf-list a:hover:not(:focus) .sf-part { text-decoration: none; } .sf-more { display: block; margin: 2px -8px 14px; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 600 15px/1.4 var(--font-ui); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; text-align: start; } .sf-go { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 2px; padding: 6px 0; border-top: 1.5px solid var(--ink); color: var(--ink); font: 600 15px/1.4 var(--font-ui); text-decoration: none; } .sf-go svg { flex: none; } [dir=\"rtl\"] .sf-go svg { transform: scaleX(-1); } .sf-go > span { min-width: 0; overflow-wrap: anywhere; } .sf-go:hover > span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } .sf-go[hidden] { display: none; } .sf-keys { display: none; flex: none; margin: 4px 0 0; padding: 7px 0 4px; border-top: 1px solid var(--rule); font: 500 13px/1.5 var(--font-ui); color: var(--muted); } .sf-keys kbd { display: inline-block; min-width: 20px; margin-inline-end: 3px; padding: 0 5px; border: 1px solid var(--rule); border-radius: 5px; font: inherit; text-align: center; color: var(--ink); } @media (hover: hover) and (pointer: fine) { .sf-keys { display: block; } } .sf:has(.sf-list :focus-visible, .sf-go:focus-visible) .sf-field { border-color: var(--muted); } @media (forced-colors: active) { .sf mark { background: Mark; color: MarkText; } }", NAME = "";
+  var doc = document, win = window, root = doc.documentElement, WORDS = {"en":{"near":"Perhaps you meant:","back":"Back","forward":"Forward","reload":"Refresh","open":"Search this site","hint":"A word or a web address","private":"What you type is not sent anywhere.","count":"Results: {n}","count_en":"Results on the English pages: {n}","count_fa":"Results on the Persian pages: {n}","count_ar":"Results on the Arabic pages: {n}","more":"Show all {n} results","some":"With only some of these words:","none":"Nothing found for “{words}”. A shorter word, or another one, often helps.","lost":"No page has this address.","go":"Open {address}","keys":"Ctrl K to search, ↑ ↓ to choose, Enter to open, Esc to close","fail":"The search could not be loaded. Please try again when you are online.","moment":"One moment …","close":"Close"},"fa":{"near":"شاید منظورتان این بوده است:","back":"صفحهٔ قبل","forward":"صفحهٔ بعد","reload":"بارگذاری دوباره","open":"جست‌وجو در سایت","hint":"واژه یا نشانی صفحه","private":"آنچه می‌نویسید به جایی فرستاده نمی‌شود.","count":"{n} نتیجه","count_en":"{n} نتیجه در صفحات انگلیسی","count_fa":"{n} نتیجه در صفحات فارسی","count_ar":"{n} نتیجه در صفحات عربی","more":"نمایش همهٔ {n} نتیجه","some":"صفحه‌هایی که فقط برخی از این واژه‌ها را دارند:","none":"چیزی برای «{words}» پیدا نشد. واژه‌ای کوتاه‌تر، یا واژه‌ای دیگر، اغلب کمک می‌کند.","lost":"صفحه‌ای با این نشانی پیدا نشد.","go":"باز کردن {address}","keys":"Ctrl K جست‌وجو، ↑ ↓ انتخاب، Enter باز کردن، Esc بستن","fail":"جست‌وجو بارگذاری نشد. لطفاً وقتی به اینترنت وصل هستید دوباره امتحان کنید.","moment":"یک لحظه …","close":"بستن"},"ar":{"near":"ربما كان المقصود:","back":"الصفحة السابقة","forward":"الصفحة التالية","reload":"إعادة التحميل","open":"البحث في الموقع","hint":"كلمة أو عنوان صفحة","private":"ما يُكتب هنا لا يُرسَل إلى أي مكان.","count":"النتائج: {n}","count_en":"نتائج الصفحات الإنجليزية: {n}","count_fa":"نتائج الصفحات الفارسية: {n}","count_ar":"نتائج الصفحات العربية: {n}","more":"عرض كل النتائج ({n})","some":"صفحات فيها بعض هذه الكلمات فقط:","none":"لا نتائج عن «{words}». كثيرًا ما تفيد كلمة أقصر، أو كلمة أخرى.","lost":"لا توجد صفحة بهذا العنوان.","go":"فتح {address}","keys":"Ctrl K للبحث، ↑ ↓ للاختيار، Enter للفتح، Esc للإغلاق","fail":"تعذّر تحميل البحث. يمكن المحاولة من جديد عند الاتصال بالإنترنت.","moment":"لحظة …","close":"إغلاق"}}, CSS = ".rb { position: fixed; z-index: 36; display: flex; gap: 6px; bottom: calc(12px + var(--rb-lift, 0px) + env(safe-area-inset-bottom, 0px)); inset-inline-start: max(12px, env(safe-area-inset-left, 0px)); transition: opacity 0.28s ease; } [dir=\"rtl\"] .rb { inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); } .rb-btn { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 0 2px 10px rgba(10, 7, 26, 0.28); } .rb-btn::after { content: ''; position: absolute; inset: -5px -3px; } .rb-btn:hover { background: var(--bg); } .rb-btn svg { display: block; } [dir=\"rtl\"] .rb-back svg, [dir=\"rtl\"] .rb-forward svg { transform: scaleX(-1); } .rb-btn[aria-disabled=\"true\"] { cursor: default; border-color: var(--rule); box-shadow: none; } .rb-btn[aria-disabled=\"true\"] svg { opacity: 0.34; } .rb-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .rb-fade { position: fixed; z-index: 29; inset: auto 0 0; height: calc(88px + var(--rb-lift, 0px) + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 38px), transparent); transition: opacity 0.28s ease; } .rb-off .rb:not(.is-kept), .rb-off .rb-fade { opacity: 0; pointer-events: none; } .rb-off .rb:not(.is-kept) .rb-btn { pointer-events: none; } :root[data-rb] body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); } @media print { .rb, .rb-fade, .sf { display: none !important; } :root[data-rb] body { padding-bottom: 0; } } .sf { position: fixed; inset: calc(var(--sf-top, 0px) + clamp(8px, 7.6vh, 64px)) 0 auto; width: min(640px, calc(100vw - 24px)); max-width: none; margin: 0 auto; padding: 0; max-height: calc(var(--sf-h, 100dvh) - clamp(8px, 7.6vh, 64px) - 12px); border: 1px solid var(--rule); border-radius: var(--round-m); background: var(--paper); color: var(--ink); box-shadow: 0 18px 44px rgba(44, 31, 85, 0.28); font-family: var(--font-text); font-size: 16px; line-height: 1.5; overflow: hidden; } .sf[open] { display: flex; } .sf::backdrop { background: rgba(23, 18, 43, 0.5); } [dir=\"rtl\"] .sf { line-height: 1.75; } .sf-in { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; padding: 16px 16px 6px; } .sf-top { position: relative; flex: none; display: flex; align-items: center; gap: 4px; } .sf-top > svg { position: absolute; inset-inline-start: 16px; pointer-events: none; } .sf-field { appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0 16px; padding-inline-start: 44px; border: 2px solid var(--focus); border-radius: 24px; background: var(--paper); color: var(--ink); font: 500 17px/1.3 var(--font-text); } .sf-field::placeholder { color: var(--muted); opacity: 1; } .sf-field::-webkit-search-cancel-button, .sf-field::-webkit-search-decoration { appearance: none; -webkit-appearance: none; } .sf-field:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; } .sf-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; } .sf-x:hover { background: var(--tint); } .sf-x:focus-visible, .sf-list a:focus-visible, .sf-go:focus-visible, .sf-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; } .sf-x:focus-visible { border-radius: 50%; } .sf-say { flex: none; margin: 10px 0 8px; font-size: 14px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; } .sf-say:empty { margin: 5px 0; } .sf-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -16px; padding-inline: 16px; scroll-padding-block: 52px 14px; } .sf-list:empty { display: none; } .sf-page { margin: 0; padding-top: 6px; border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 16.5px; font-weight: 700; line-height: 1.4; } .sf-list a { display: flex; align-items: center; gap: 10px; text-decoration: none; } .sf-list a > span { flex: 1; min-width: 0; } .sf-list svg { flex: none; } [dir=\"rtl\"] .sf-list svg { transform: scaleX(-1); } .sf-page a { min-height: 40px; color: var(--ink); } .sf-page a > span { flex: 0 1 auto; } .sf-page a { margin-inline: -8px; padding-inline: 8px; border-radius: 12px; } .sf-list ul { margin: 2px 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; } .sf-list li a { padding: 8px 12px; border-radius: 12px; background: var(--bg); font-size: 14.5px; color: var(--muted); } .sf-list li svg { color: var(--ink); } .sf-list li a:hover, .sf-list a:focus-visible, .sf-more:focus-visible { background: var(--page-soft); } .sf-page a:hover > span, .sf-list a:hover .sf-part { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } .sf { --d0: #4C3C6F; --d1: #6B5E8B; --d2: #BFB6D6; } :root[data-tone=\"teal\"] .sf { --d0: #375057; --d1: #5B6E78; --d2: #B4C3CB; } :root[data-tone=\"coral\"] .sf { --d0: #644145; --d1: #7E6269; --d2: #CFBCC2; } :root[data-tone=\"magenta\"] .sf { --d0: #5C3C57; --d1: #785E78; --d2: #C9B7CA; } .sf-d0 { --box: var(--d0); --box-fg: #FFFFFF; --box-line: #9B9AA1; --box-bg: #EDEDEE; } .sf-d1 { --box: var(--d1); --box-fg: #FFFFFF; --box-line: #B1B0B9; --box-bg: #F1F1F2; } .sf-d2 { --box: var(--d2); --box-fg: #17122B; --box-line: #E3E2E8; --box-bg: #F4F4F6; } @media (prefers-color-scheme: dark) { :root:not([data-theme=\"light\"]) .sf-d0 { --box-line: #3E3B4C; --box-bg: #28233D; } :root:not([data-theme=\"light\"]) .sf-d1 { --box-line: #504C62; --box-bg: #2B2642; } :root:not([data-theme=\"light\"]) .sf-d2 { --box-line: #6C687E; --box-bg: #302B47; } } :root[data-theme=\"dark\"] .sf-d0 { --box-line: #3E3B4C; --box-bg: #28233D; } :root[data-theme=\"dark\"] .sf-d1 { --box-line: #504C62; --box-bg: #2B2642; } :root[data-theme=\"dark\"] .sf-d2 { --box-line: #6C687E; --box-bg: #302B47; } .sf-box { margin: 0 0 14px; padding: 0 7px 7px; border: 1.5px solid var(--box-line); border-radius: 16px; background: var(--box-bg); } .sf-where { position: sticky; top: 0; z-index: 1; margin: 7px 0 4px; padding: 6px 13px; border-radius: 10px; background: var(--box); font: 700 14.5px/1.6 'Instrument Sans', 'Vazirmatn', Tahoma, sans-serif; color: var(--box-fg); } .sf-box .sf-page { padding-inline: 6px; } .sf-box .sf-where + .sf-page { border-top: 0; } .sf-list .sf-box ul { margin-bottom: 8px; } .sf-list .sf-box ul:last-child { margin-bottom: 0; } .sf-box li a { background: var(--paper); } .sf-tongue { font-family: var(--font-text); line-height: 1.75; --font-text: 'Vazirmatn', 'Vazirmatn Found', Tahoma, 'Segoe UI', sans-serif; --font-ui: 'Noto Kufi Arabic', var(--font-text); } .sf-tongue[lang=\"en\"] { line-height: 1.5; --font-text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --font-ui: var(--font-text); } .sf-list .sf-tongue[dir=\"ltr\"] svg { transform: none; } .sf-list .sf-tongue[dir=\"rtl\"] svg { transform: scaleX(-1); } .sf-tag { flex: none; padding: 0 9px; border: 1px solid var(--rule); border-radius: 999px; font: 600 12.5px/1.7 'Instrument Sans', 'Vazirmatn Switch', 'Vazirmatn', Tahoma, sans-serif; color: var(--muted); } .sf-some { margin: 4px 0 8px; font-size: 14px; color: var(--muted); } .sf-part { font-weight: 600; color: var(--ink); } .sf mark { padding: 1px 1px; border-radius: 4px; background: var(--page-soft); color: var(--ink); } .sf-list li a:hover mark, .sf-list a:focus-visible mark { background: var(--paper); } .sf.by-keys .sf-list li a:hover:not(:focus) { background: var(--bg); } .sf.by-keys .sf-box li a:hover:not(:focus) { background: var(--paper); } .sf.by-keys .sf-list li a:hover:not(:focus) mark { background: var(--page-soft); } .sf.by-keys a:hover:not(:focus) > span, .sf.by-keys .sf-list a:hover:not(:focus) .sf-part { text-decoration: none; } .sf-more { display: block; margin: 2px -8px 14px; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 600 15px/1.4 var(--font-ui); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; text-align: start; } .sf-go { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 2px; padding: 6px 0; border-top: 1.5px solid var(--ink); color: var(--ink); font: 600 15px/1.4 var(--font-ui); text-decoration: none; } .sf-go svg { flex: none; } [dir=\"rtl\"] .sf-go svg { transform: scaleX(-1); } .sf-go > span { min-width: 0; overflow-wrap: anywhere; } .sf-go:hover > span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } .sf-go[hidden] { display: none; } .sf-keys { display: none; flex: none; margin: 4px 0 0; padding: 7px 0 4px; border-top: 1px solid var(--rule); font: 500 13px/1.5 var(--font-ui); color: var(--muted); } .sf-keys kbd { display: inline-block; min-width: 20px; margin-inline-end: 3px; padding: 0 5px; border: 1px solid var(--rule); border-radius: 5px; font: inherit; text-align: center; color: var(--ink); } @media (hover: hover) and (pointer: fine) { .sf-keys { display: block; } } .sf:has(.sf-list :focus-visible, .sf-go:focus-visible) .sf-field { border-color: var(--muted); } @media (forced-colors: active) { .sf mark { background: Mark; color: MarkText; } }", NAME = "";
   if (win.siteFind || !doc.currentScript) return;
   var HERE = new URL('../../', doc.currentScript.src).href, FILES = { en: 'words-en.js', fa: 'words-fa.js', ar: 'words-ar.js' };
   var ICONS = {
@@ -88,7 +88,7 @@
     var s, t;
     if (data[l] || coming[l]) return;
     coming[l] = true; s = el('script'); t = setTimeout(bad, 25000);
-    function bad() { clearTimeout(t); s.onload = s.onerror = null; s.remove(); coming[l] = false; failed[l] = true; if (box) run(); }
+    function bad() { clearTimeout(t); s.onload = s.onerror = null; s.remove(); coming[l] = false; failed[l] = true; if (box) again(); }
     s.onload = function () {
       var d = win.SiteWords && win.SiteWords[l];
       if (!d) { bad(); return; }
@@ -98,44 +98,76 @@
       });
       data[l].all = { n: 0, text: '' };
       data[l].forEach(function (p) { p.parts.forEach(function (a) { data[l].all.n += a.lines.length + 1; data[l].all.text += a.head.f + '\n' + a.lines.map(function (x) { return x.f; }).join('\n') + '\n'; }); });
-      if (box) { if (l === lang()) meant(); run(); }
+      if (box) { if (l === lang()) meant(); again(); }
     };
     s.onerror = bad; s.src = HERE + 'assets/js/' + FILES[l];
     doc.head.appendChild(s);
   }
   function line(t) { return { t: t, f: fold(t) }; }
   function find(x, w, gaps) {
-    var k = -1, map = null, loose = OTHER.test(w) && w.length > 2, i, e, b, inner, spare = null;
+    var k = -1, map = null, full, loose = OTHER.test(w) && w.length > (gaps === undefined ? 3 : 2), alone = gaps === undefined && w.length < 3 && OTHER.test(w), i, e, b, inner, spare = null;
     while ((k = x.f.indexOf(w, k + 1)) >= 0) {
-      if (!map) { map = []; fold(x.t, map); }
+      if (!map) { map = x.m; if (!map) { map = x.m = []; fold(x.t, map); } }
       i = map[k];
       for (b = i; b > 0 && (LETTER.test(x.t.charAt(b - 1)) || MARK.test(x.t.charAt(b - 1))) && LETTER.test(x.t.charAt(i)); b--);
       inner = b < i && !(through() === 'ar' && PRE.test(fold(x.t.slice(b, i))));
       if (inner && !loose) continue;
       e = map[k + w.length - 1] + 1;
+      if (alone && !ends(x.t, e)) continue;
       if ((x.t.slice(i, e).match(/\s+/g) || []).length > (gaps || 0) && LETTER.test(x.t.charAt(e))) continue;
+      full = ends(x.t, e);
       if (OTHER.test(x.t.charAt(i))) {
         while (i > 0 && inside(x.t.charAt(i - 1))) i--;
         while (e < x.t.length && inside(x.t.charAt(e))) e++;
       } else while (e < x.t.length && MARK.test(x.t.charAt(e))) e++;
-      b = { from: i, to: e, whole: !LETTER.test(x.t.charAt(e)), inner: inner };
+      b = { from: i, to: e, whole: !LETTER.test(x.t.charAt(e)), inner: inner, full: full };
       if (!inner) return b;
       spare = spare || b;
     }
-    return spare;
+    return spare || (gaps === undefined && STEM[w] && through() === 'fa' ? find(x, STEM[w]) : null);
   }
+  function ends(t, e) { while (MARK.test(t.charAt(e))) e++; return !LETTER.test(t.charAt(e)); }
   function inside(c) { return LETTER.test(c) || MARK.test(c) || c === '\u200c'; }
   var SMALL = {};
   ('a an the of in on at to for from by with as and or is are was be do does did can could should will would what when where which who whom why how much many i me my you your it its this that there any if then no not have has had will he she they we us them ' +
    'از به در با که را و یا تا هم این آن است هست بود شد شود می‌شود چه چی چیه چیست چند چقدر چه‌قدر قدر چرا چطور چگونه کجا کی آیا برای من شما ما یک اگر وقتی باید کنم کنیم کنید کرد کردن دارم دارد دارید باشد باشم داخل درون توی روی ' +
-   'من في على إلى عن مع أو أن إن هل ما ماذا كيف متى أين لماذا هو هي هذا هذه ذلك كم لي يا إذا لو قد كان كنت يكون عند عندما داخل أفعل نفعل يمكن يمكنني يجب لا').split(' ').forEach(function (w) { SMALL[fold(w)] = 1; });
+   'من في على إلى عن مع أو أن إن هل ما ماذا كيف متى أين لماذا هو هي هذا هذه ذلك كم لي يا إذا لو قد كان كنت يكون عند عندما داخل أفعل نفعل يمكن يمكنني يجب لا ال لل').split(' ').forEach(function (w) { SMALL[fold(w)] = 1; });
   function gist(q) {
-    var words = q.split(/[\s\u200c]+/).map(function (w) { return w.replace(/^["“«(]+|["”»)?!.,;:؟،؛]+$/g, ''); }).filter(function (w) { return fold(w); });
+    var words = q.split(/\s+/).map(function (w) { return w.replace(/^["“«(]+|["”»)?!.,;:؟،؛]+$/g, ''); }).filter(function (w) { return fold(w); });
+    words = tied(words);
     var big = words.filter(function (w) { w = fold(w); return !SMALL[w] && (w.length > 1 || /\d/.test(w)); });
     return big.length ? big : words;
   }
-  function split(q) { return gist(q).map(fold1); }
-  function fold1(w) { return fold(w); }
+  function tied(words) {
+    var d = data[through()], out = [];
+    function small(w) { var f = fold(w); return OTHER.test(w) && f.length < 3 && !/\d/.test(f) && !SMALL[f]; }
+    function there(w) { return d.all.text.indexOf(fold(w)) >= 0 && look(w, true).full; }
+    function join(list, least, most, good) {
+      for (var to = [], k = 0, n, w; k < list.length; k = n) {
+        for (n = k; n < list.length && n < k + most && small(list[n]); n++);
+        for (; n > k + 1; n--) { w = list.slice(k, n).join('\u200c'); if (n - k >= least && good(w)) break; }
+        n = Math.max(n, k + 1); to.push(list.slice(k, n).join('\u200c'));
+      }
+      return to;
+    }
+    if (d) { out = join(words, 2, 5, there); out = join(out, 3, 1e3, yes); }
+    return d ? out : words;
+  }
+  var STEM = {}, ENDS = {}, TIES = {}, PIECES = /^[^\u200c]{1,3}(?:\u200c[^\u200c]{1,3})+$/;
+  'ها های هایی هایم هایت هایش هایمان هایتان هایشان هام هات هاش هامون هاتون هاشون تر ترین'.split(' ').forEach(function (w) { ENDS[fold(w)] = 1; });
+  'ام ات اش ای ی مان تان شان مون تون شون ایم اید اند یم ید ند است'.split(' ').forEach(function (w) { TIES[fold(w)] = 1; });
+  function bare(w) {
+    var b = w.split('\u200c'), end;
+    while (b.length > 1 && (ENDS[end = fold(b[b.length - 1])] || (b.length === 2 && TIES[end] && fold(b[0]).length > 2))) b.pop();
+    return b.join('\u200c');
+  }
+  function split(q) {
+    return gist(q).map(function (w) {
+      var f = fold(w), b = fold(bare(w));
+      if (b !== f && b.length > 2) STEM[f] = b;
+      return f;
+    });
+  }
   function rare(words) {
     var all = data[through()].all;
     return words.map(function (w) { return Math.log(all.n / all.text.split(w).length); });
@@ -144,8 +176,8 @@
   function here(p) { return plain(HERE + p.path) === plain(win.location.href); }
   function yes(y) { return y; }
   function telling(a, b) { return b.says - a.says; }
-  function look(q) {
-    var whole = fold(q), gaps = (q.match(/[\s\u200c-]+/g) || []).length, words = split(q), says = rare(words), all = 0, pages = [], exact = false, better = false, named = 0;
+  function look(q, one) {
+    var whole = fold(q), gaps = (q.match(/[\s\u200c-]+/g) || []).length, words = one ? [whole] : split(q), says = rare(words), all = 0, pages = [], exact = false, better = false, entire = false, named = 0;
     data[through()].forEach(function (p) {
       var hits = [], name = find(p.title, whole, gaps), top = 0, about = 0, sum = 0, own = words.map(function (w, i) { var y = find(p.title, w), is = !!y && !y.inner; sum += says[i]; if (is) about += says[i]; return is; });
       if (name && name.inner) name = null;
@@ -156,7 +188,7 @@
           k = m && !m.inner ? m : h && !h.marks[0].inner ? h.marks[0] : null;
           hits.push({ part: a, head: m ? [m] : [], line: h, score: !k ? 1.5 : (k === m ? 3 : 2) + (k.whole ? 0.5 : 0) });
           if (k && k === m && a.id === 'top') top = 10;
-          if (k) better = true;
+          if (k) better = true; if (k && k.full) entire = true;
           exact = true; return;
         }
         if (words.length < 2) return;
@@ -184,20 +216,58 @@
       return g.hits.length || g.name;
     });
     pages.sort(function (a, b) { return b.score - a.score || b.here - a.here || b.hits.length - a.hits.length || a.k - b.k; });
-    return { n: all, pages: pages, own: better };
+    return { n: all, pages: pages, own: better, full: entire };
   }
   function known(words) {
     return words.map(function (w) {
-      var f = fold(w), least = OTHER.test(f) ? 3 : 4, bare = through() === 'ar' ? f.replace(/^(?:[وفبك]?ال|لل)/, '') : f, forms = [], k;
-      if (look(w).own) return w;
-      [f, bare].forEach(function (g, i) { for (k = i && bare !== f ? 0 : 1; k <= 3; k++) if (g.length - k >= least) forms.push(g.slice(0, g.length - k)); });
-      if (bare !== f) forms.sort(function (a, b) { return (b === bare) - (a === bare); });
-      return forms.filter(function (g) { return look(g).own; })[0] || w;
+      var b = bare(w), f = fold(b), least = OTHER.test(f) ? 3 : 4, less = through() === 'ar' ? f.replace(/^(?:[وفبك]?ال|لل)/, '') : f, most = PIECES.test(b) ? 1 : 3, forms = [], k;
+      if (look(w, true).own) return w;
+      if (b !== w && look(b, true).own) return b;
+      [f, less].forEach(function (g, i) { for (k = i && less !== f ? 0 : 1; k <= most; k++) if (g.length - k >= least) forms.push(g.slice(0, g.length - k)); });
+      if (less !== f) forms.sort(function (a, b) { return (b === less) - (a === less); });
+      return forms.filter(function (g) { return look(g, true).own; })[0] || b;
     });
   }
+  function near(q) {
+    var words = gist(q), less = words.map(bare).join(' '), rest = known(words).join(' '), found = look(rest);
+    function apart(s, only) {
+      var r, f;
+      if (found.n || !(only ? /[^\s\u200c]{2}\u200cهای/ : /[^\s\u200c]{3}\u200c[^\s\u200c]{3}/).test(s)) return;
+      r = known(gist(s.replace(/\u200c/g, ' '))).join(' '); f = look(r);
+      if (f.n || !only) { rest = r; found = f; }
+    }
+    apart(less);
+    if (words.length > 1) apart(words.join(' '), true);
+    found.asked = rest;
+    return found;
+  }
+  function plainer(q, found) {
+    var words = gist(q), less = words.map(bare).join(' '), f = words.length < 2 && less !== words.join(' ') ? look(less) : null;
+    return f && (f.full || (f.n && !found.n && through() === 'fa')) ? f : found;
+  }
+  var TAIL = { fa: 'ها های هایی هایم هایت هایش هایمان هایتان هایشان هام هات هاش هامون هاتون هاشون ات ء ان ین ون گان ی ای یی ه ا و مان تان شان مون تون شون م ت ش ام اش یم ید ند ایم اید اند تر ترین', ar: 'ة ي ية يا يات ات ان ون ين ا ء ه ها هم هن هما ك كم نا ني تي ته تها تك تنا تهم وا' };
+  var CUT = { 'ء': ['', 'ی'], 'ات': ['', 'ه', 'ت'], 'ه': ['', 'ات'] }; CUT[fold('گان')] = ['ه'];
+  function made(w) {
+    var l = through(), b = bare(w), f = fold(b), all = [f, f.replace(/^[وف]?(?:[بلك]?ال|لل|[بلك])/, '')];
+    if (look(w, true).own || (b !== w && look(b, true).full)) return true;
+    if (!TAIL[l] || (l === 'fa' && /[\u0629\u0625]/.test(w))) return false;
+    return TAIL[l].split(' ').some(function (e) {
+      e = fold(e);
+      return (l === 'ar' ? all : [f]).some(function (h) {
+        var g = h.slice(0, -e.length);
+        return g.length > 2 && g + e === h && (l === 'ar' ? ['', 'ة'] : CUT[e] || ['']).some(function (x) { return look(fold(g + x), true).full; });
+      });
+    });
+  }
+  function strange(w) {
+    var b = fold(bare(w)), k = fold(known([w])[0]);
+    return b.length > 4 && (k.length < b.length - 1 || !look(k, true).own);
+  }
   function some(q, shown) {
-    var words = split(q), says = rare(words), n = 0, count = words.map(function () { return 0; }), pages = [], most = 0, weight;
-    if (words.length < 2) return [];
+    var words = split(q), many = words.length > 1, says, n = 0, count, pages = [], most = 0, weight;
+    words = words.filter(function (w) { return w.length > 2 || !OTHER.test(w); });
+    if (!many || !words.length) return [];
+    says = rare(words); count = words.map(function () { return 0; });
     function own(x, w) { var y = find(x, w); if (y) y.says = says[words.indexOf(w)]; return y && !y.inner ? y : null; }
     data[through()].forEach(function (p, k) {
       var g = { page: p, k: k, hits: [], names: words.map(function (w) { return own(p.title, w); }) };
@@ -226,14 +296,16 @@
     });
     return pages.filter(function (g) { return g.score > 1.5 && g.score > most * 0.5; }).sort(function (a, b) { return b.score - a.score || a.k - b.k; }).slice(0, 3);
   }
-  function foreign(q) { return lang() === 'en' ? OTHER.test(q) && !/[a-z]/i.test(q) : /[a-z]{2}/i.test(q) && !OTHER.test(q); }
+  function foreign(q) { return lang() === 'en' ? /[a-z]{2}/i.test(q) || OTHER.test(q) : (/[a-z]{2}/i.test(q) && !OTHER.test(q)) || (lang() === 'ar' && /[\u067e\u0686\u0698\u06af\u06a9\u06cc\u200c]/.test(q)); }
   function elsewhere(q, l, close) {
-    var found, rest = gist(q).join(' ');
+    var found, rest;
     tongue = l;
     try {
-      found = look(q);
+      rest = gist(q).join(' '); found = look(q);
       if (!found.n && rest !== q) found = look(rest);
-      if (!found.n && close) found = look(known(gist(q)).join(' '));
+      if (!found.own && (close || l === 'fa')) found = plainer(q, found);
+      if (!found.n && close) { found = near(q); found.near = true; }
+      found.fits = found.full || (found.own && !found.near) || gist(q).every(made);
     } finally { tongue = null; }
     return found;
   }
@@ -306,7 +378,7 @@
     var left = 0, n = list.querySelectorAll('.sf-page').length, into = list, here = lang(), h;
     few = whole ? 1e4 : few || 3;
     if (l) {
-      into = el('div', l === here ? 'sf-box' : 'sf-box sf-tongue'); into.lang = l; into.dir = l === 'en' ? 'ltr' : 'rtl';
+      into = el('div', 'sf-box sf-d' + (NEXT[here].indexOf(l) + 1) + (l === here ? '' : ' sf-tongue')); into.lang = l; into.dir = l === 'en' ? 'ltr' : 'rtl';
       h = el('p', 'sf-where', WORDS[here]['count_' + l].replace('{n}', digits(found.n))); h.id = 'sf-where-' + l; h.lang = here; h.dir = here === 'en' ? 'ltr' : 'rtl';
       into.setAttribute('role', 'group'); into.setAttribute('aria-labelledby', h.id); into.appendChild(h); list.appendChild(into);
       if (l !== here) letters(into.dir);
@@ -350,8 +422,19 @@
     b.dir = 'ltr'; last.href = t.url; last.lastChild.textContent = bits[0]; last.lastChild.appendChild(b); last.lastChild.appendChild(doc.createTextNode(bits[1] || ''));
     last.hidden = false;
   }
+  function twin(a) { return a && (a.nodeName === 'BUTTON' ? list.querySelector('button') : [].filter.call(list.querySelectorAll('a'), function (b) { return b.href === a.href && b.textContent === a.textContent; })[0]); }
+  function again() {
+    var lit = doc.activeElement, top = list.getBoundingClientRect().top, hold, y;
+    lit = list.contains(lit) ? lit : null;
+    hold = lit || (list.scrollTop ? [].filter.call(list.querySelectorAll('a'), function (a) { return a.getBoundingClientRect().top >= top; })[0] : null);
+    y = hold && hold.getBoundingClientRect().top;
+    run(run.whole);
+    hold = twin(hold); if (hold) list.scrollTop += hold.getBoundingClientRect().top - y;
+    if (lit) (hold || field).focus({ preventScroll: true });
+  }
   function run(whole) {
     var q = field.value.trim(), l = lang(), W = WORDS[l], t = q ? target(q) : null, found, rest, others, waits, n, left, f;
+    run.whole = whole; STEM = {};
     list.textContent = ''; list.scrollTop = 0; last.hidden = true;
     if ((fold(q).length < 2 || !gist(q).length) && !(t && t.sure)) { say.textContent = W.private; return; }
     if (!data[l]) { say.textContent = failed[l] && !coming[l] ? W.fail : W.moment; if (failed[l] && t.sure) door(t); if (!failed[l]) bring(l); return; }
@@ -361,17 +444,28 @@
       draw({ n: 0, pages: rest }, false, 1, null, t.page && t.tongue && t.tongue !== l ? t.tongue : null); door(t);
       return;
     }
-    found = look(q); rest = gist(q).join(' ');
+    found = look(q); rest = gist(q).join(' '); others = []; waits = [];
     if (!found.n && rest !== q) found = look(rest);
-    if (!found.n) { rest = known(gist(q)).join(' '); found = look(rest); } else rest = q;
+    if (found.n && !found.own) found = plainer(q, found);
+    function ask(close) {
+      var one = gist(q).length < 2;
+      NEXT[l].forEach(function (o) {
+        var f;
+        if (!data[o]) { if (!failed[o] && waits.indexOf(o) < 0) { waits.push(o); bring(o); } return; }
+        f = elsewhere(q, o, close && !n);
+        if (!close && one && !f.full && !(f.own && strange(gist(q)[0]))) return;
+        n += f.n;
+        if (f.pages.length) others.push([o, f]);
+      });
+      if (!one || !OTHER.test(q) || !others.some(function (o) { return o[1].fits; })) return;
+      others = others.filter(function (o) { return o[1].fits; });
+      n = others.reduce(function (s, o) { return s + o[1].n; }, found.n);
+    }
+    n = found.n;
+    if (!n && l !== 'en' && OTHER.test(q) && !gist(q).every(made)) ask(false);
+    if (!found.n && !others.length) { found = near(q); rest = found.asked; n = found.n; } else rest = q;
     rest = found.n < 3 && !found.pages.some(function (g) { return g.name; }) ? some(rest, found.pages.map(function (g) { return g.page; })) : [];
-    n = found.n; others = []; waits = [];
-    if (foreign(q) || (!n && !rest.length)) NEXT[l].forEach(function (o) {
-      var f;
-      if (!data[o]) { if (!failed[o]) { waits.push(o); bring(o); } return; }
-      f = elsewhere(q, o, !n); n += f.n;
-      if (f.pages.length) others.push([o, f]);
-    });
+    if (!others.length && (foreign(q) || (!n && !rest.length))) ask(true);
     say.textContent = n ? W.count.replace('{n}', digits(n)) : rest.length ? W.some : waits.length ? W.moment : '';
     if (!say.firstChild) {
       f = W.none.split('{words}'); say.appendChild(doc.createTextNode(f[0])); say.appendChild(el('bdi', '', q)); say.appendChild(doc.createTextNode(f[1]));

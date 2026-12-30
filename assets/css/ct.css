@@ -10,7 +10,6 @@
 .js .lx-journey[data-step="1"] :is(.ct-side, .ct-screen), .js .lx-journey[data-step="2"] .ct-front,
 .js .lx-journey[data-step="3"] .ct-side, .js .lx-journey[data-step="4"] .ct-front, .js .lx-journey[data-step="5"] .ct-screen,
 .js .lx-journey[data-step="6"] :is(.ct-screen, .ct-scale), .js .lx-journey[data-step="7"] :is(.ct-screen, .ct-tiles) { opacity: 1; }
-.lx-first { margin: 10px 0 16px; font-weight: 600; }
 .lx-journey-note { margin-top: 18px; }
 .cc-still { max-width: 52em; }
 .cc-contrast { margin-top: 26px; }

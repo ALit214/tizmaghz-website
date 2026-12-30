@@ -1291,9 +1291,12 @@ body.nf { min-height: 100vh; min-height: 100dvh; }
   margin: 0; font-family: var(--font-h3); font-weight: var(--w-h3);
   font-size: clamp(28px, 1.6vw + 18px, 38px); line-height: 1.15; letter-spacing: var(--track-head);
 }
-.lx-first { margin: 16px 0 0; max-width: 46em; font-size: var(--size-lead); font-weight: 600; line-height: 1.5; }
-.lx-first a { display: inline-block; min-height: 24px; white-space: nowrap; }
-.lx-box-grid { display: grid; gap: 20px 48px; margin-top: 20px; align-items: start; }
+.lx-ahead { margin-top: 20px; padding: 16px 20px 18px; border-radius: var(--round-m); background: var(--paper); font-size: var(--size-lead); line-height: 1.5; }
+.lx-ahead .lx-first { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; margin: 0; }
+.lx-first + .lx-first { margin-top: 10px; }
+.lx-first .icon { width: 22px; height: 22px; margin-top: calc((1.5em - 22px) / 2); color: var(--tone-text); }
+.lx-first .part-jump { display: inline-block; min-height: 24px; white-space: nowrap; }
+.lx-box-grid { display: grid; gap: 20px 48px; margin-top: 24px; align-items: start; }
 @media (min-width: 900px) { .lx-box-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .lx-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: var(--size-lead); line-height: 1.5; }
 .lx-lines li { position: relative; padding-inline-start: 26px; }
